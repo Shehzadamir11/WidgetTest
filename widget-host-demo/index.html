@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget Host Demo — Parent App</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: #f0f4f8;
+      color: #1a202c;
+    }
+
+    header {
+      background: #1a202c;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+    header .badge {
+      font-size: 0.7rem;
+      background: #4299e1;
+      color: #fff;
+      padding: 0.2em 0.6em;
+      border-radius: 9999px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid #e2e8f0;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .sidebar h2 {
+      margin: 0 0 0.25rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #718096;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    input {
+      border: 1px solid #cbd5e0;
+      border-radius: 0.375rem;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    input:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,0.25); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.55rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:focus-visible { outline: 2px solid #4299e1; outline-offset: 2px; }
+    .btn-primary { background: #3182ce; color: #fff; }
+    .btn-primary:hover { background: #2b6cb0; }
+    .btn-secondary { background: #e2e8f0; color: #2d3748; }
+    .btn-secondary:hover { background: #cbd5e0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .log {
+      background: #1a202c;
+      color: #68d391;
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      font-family: monospace;
+      font-size: 0.75rem;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .log .entry { margin: 0; padding: 0.1em 0; }
+    .log .entry.send  { color: #90cdf4; }
+    .log .entry.recv  { color: #68d391; }
+    .log .entry.warn  { color: #f6ad55; }
+    .log .entry.error { color: #fc8181; }
+
+    .main {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 2rem;
+    }
+
+    /* Fake "parent app" content */
+    .page-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 2rem;
+      gap: 1rem;
+    }
+    .placeholder-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 1.25rem 1.5rem;
+      width: 100%;
+      max-width: 500px;
+    }
+    .placeholder-card h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .placeholder-bar {
+      height: 10px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      margin: 0.4rem 0;
+    }
+
+    /* Widget iframe container */
+    #widget-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 50;
+      transition: width 0.25s ease, height 0.25s ease;
+      /* initial open size */
+      width: 400px;
+      height: 620px;
+    }
+
+    #widget-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 0.75rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      display: block;
+      background: #fff;
+    }
+
+    #status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #e53e3e;
+      display: inline-block;
+    }
+    #status-dot.connected { background: #48bb78; }
+
+    @media (max-width: 600px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid #e2e8f0; }
+      #widget-container { bottom: 0; right: 0; width: 100vw !important; border-radius: 0; }
+      #widget-frame { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Parent App Demo</h1>
+  <span class="badge">Host Demo</span>
+  <span id="status-dot" title="Widget not connected"></span>
+  <span id="status-label" style="font-size:0.8rem;color:#a0aec0">Not connected</span>
+</header>
+
+<div class="layout">
+  <!-- Sidebar: context form + controls -->
+  <aside class="sidebar">
+    <section>
+      <h2>Widget origin</h2>
+      <label>
+        URL
+        <input id="widget-url" type="url" value="http://localhost:5173" />
+      </label>
+    </section>
+
+    <section>
+      <h2>Context (FR-012)</h2>
+      <div style="display:flex;flex-direction:column;gap:0.6rem">
+        <label>userId * <input id="f-userId"      value="parent-user-001" /></label>
+        <label>sessionId * <input id="f-sessionId"   value="session-demo-xyz" /></label>
+        <label>tenantId * <input id="f-tenantId"   value="tenant-aicd" /></label>
+        <label>locale <input id="f-locale"      value="en-AU" /></label>
+        <label>displayName <input id="f-displayName" value="Demo User" /></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Controls</h2>
+      <div class="btn-row">
+        <button id="btn-load"    class="btn btn-primary">Load widget</button>
+        <button id="btn-init"    class="btn btn-secondary" disabled>Send INIT_CONTEXT</button>
+        <button id="btn-refresh" class="btn btn-secondary" disabled>Push SET_CONTEXT</button>
+        <button id="btn-bad"     class="btn btn-secondary">Send bad context</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Message log</h2>
+      <div id="log" class="log" aria-live="polite" aria-label="postMessage log"></div>
+    </section>
+  </aside>
+
+  <!-- Main area: fake page + widget iframe -->
+  <main class="main">
+    <div class="page-content" aria-hidden="true">
+      <div class="placeholder-card">
+        <h3>Welcome to the parent app</h3>
+        <div class="placeholder-bar" style="width:80%"></div>
+        <div class="placeholder-bar" style="width:55%"></div>
+        <div class="placeholder-bar" style="width:70%"></div>
+      </div>
+      <div class="placeholder-card">
+        <div class="placeholder-bar" style="width:40%"></div>
+        <div class="placeholder-bar" style="width:65%"></div>
+      </div>
+    </div>
+
+    <div id="widget-container" style="display:none">
+      <iframe
+        id="widget-frame"
+        title="AI Assistant"
+        allow="same-origin"
+      ></iframe>
+    </div>
+  </main>
+</div>
+
+<script>
+  const widgetUrlInput = document.getElementById('widget-url')
+  const frame          = document.getElementById('widget-frame')
+  const container      = document.getElementById('widget-container')
+  const btnLoad        = document.getElementById('btn-load')
+  const btnInit        = document.getElementById('btn-init')
+  const btnRefresh     = document.getElementById('btn-refresh')
+  const btnBad         = document.getElementById('btn-bad')
+  const logEl          = document.getElementById('log')
+  const statusDot      = document.getElementById('status-dot')
+  const statusLabel    = document.getElementById('status-label')
+
+  let widgetOrigin = ''
+  let widgetReady  = false
+
+  // ── Logging ──────────────────────────────────────────────────────────────
+  function log(type, text) {
+    const p = document.createElement('p')
+    p.className = 'entry ' + type
+    p.textContent = '[' + new Date().toLocaleTimeString() + '] ' + text
+    logEl.appendChild(p)
+    logEl.scrollTop = logEl.scrollHeight
+  }
+
+  // ── Status indicator ─────────────────────────────────────────────────────
+  function setStatus(connected) {
+    statusDot.className = connected ? 'connected' : ''
+    statusDot.title = connected ? 'Widget connected' : 'Widget not connected'
+    statusLabel.textContent = connected ? 'Connected' : 'Not connected'
+  }
+
+  // ── Read context form ─────────────────────────────────────────────────────
+  function readContext() {
+    return {
+      userId:      document.getElementById('f-userId').value.trim(),
+      sessionId:   document.getElementById('f-sessionId').value.trim(),
+      tenantId:    document.getElementById('f-tenantId').value.trim(),
+      locale:      document.getElementById('f-locale').value.trim() || undefined,
+      displayName: document.getElementById('f-displayName').value.trim() || undefined,
+    }
+  }
+
+  // ── postMessage helpers ────────────────────────────────────────────────────
+  function sendToWidget(msg) {
+    if (!frame.contentWindow) { log('warn', 'Frame not ready'); return }
+    frame.contentWindow.postMessage(msg, widgetOrigin)
+    log('send', JSON.stringify(msg))
+  }
+
+  // ── Load widget ────────────────────────────────────────────────────────────
+  btnLoad.addEventListener('click', () => {
+    const url = widgetUrlInput.value.trim()
+    if (!url) return
+
+    try {
+      widgetOrigin = new URL(url).origin
+    } catch {
+      log('error', 'Invalid widget URL: ' + url)
+      return
+    }
+
+    log('recv', 'Loading widget from ' + widgetOrigin + ' …')
+    widgetReady = false
+    setStatus(false)
+    btnInit.disabled = true
+    btnRefresh.disabled = true
+
+    container.style.display = 'block'
+    container.style.width  = '400px'
+    container.style.height = '620px'
+    frame.src = url
+  })
+
+  // ── Manual INIT_CONTEXT ────────────────────────────────────────────────────
+  btnInit.addEventListener('click', () => {
+    sendToWidget({ type: 'INIT_CONTEXT', context: readContext() })
+  })
+
+  // ── SET_CONTEXT (token refresh simulation) ─────────────────────────────────
+  btnRefresh.addEventListener('click', () => {
+    sendToWidget({
+      type: 'SET_CONTEXT',
+      context: readContext(),
+      token: 'stub-jwt-' + Date.now(),
+    })
+  })
+
+  // ── Bad context (R-06 test) ────────────────────────────────────────────────
+  btnBad.addEventListener('click', () => {
+    sendToWidget({ type: 'INIT_CONTEXT', context: { locale: 'en-AU' } })
+    log('warn', 'Sent intentionally invalid context (missing required fields)')
+  })
+
+  // ── Listen for messages FROM the widget ───────────────────────────────────
+  window.addEventListener('message', (e) => {
+    // Only accept messages from the loaded widget origin
+    if (widgetOrigin && e.origin !== widgetOrigin) return
+
+    const msg = e.data
+    if (!msg?.type) return
+    log('recv', JSON.stringify(msg))
+
+    if (msg.type === 'WIDGET_READY') {
+      widgetReady = true
+      setStatus(true)
+      btnInit.disabled = false
+      btnRefresh.disabled = false
+      log('recv', '↳ WIDGET_READY — posting INIT_CONTEXT automatically')
+      sendToWidget({ type: 'INIT_CONTEXT', context: readContext() })
+    }
+
+    if (msg.type === 'WIDGET_RESIZE') {
+      // Resize the iframe container to match the widget's requested dimensions
+      const { state, width, height } = msg
+      if (state === 'closed') {
+        container.style.display = 'none'
+        setStatus(false)
+        btnInit.disabled = true
+        btnRefresh.disabled = true
+        widgetReady = false
+      } else {
+        container.style.display = 'block'
+        if (width  > 0) container.style.width  = width  + 'px'
+        if (height > 0) container.style.height = height + 'px'
+      }
+    }
+  })
+</script>
+
+</body>
+</html>

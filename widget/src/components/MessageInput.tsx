@@ -16,7 +16,6 @@ export function MessageInput({ onSend, disabled }: Props) {
     if (!trimmed || disabled) return
     onSend(trimmed)
     setText('')
-    // reset height
     if (textareaRef.current) textareaRef.current.style.height = 'auto'
   }
 
@@ -32,16 +31,16 @@ export function MessageInput({ onSend, disabled }: Props) {
     const val = e.target.value
     if (val.length > MAX_CHARS) return
     setText(val)
-    // auto-grow
     e.target.style.height = 'auto'
     e.target.style.height = `${e.target.scrollHeight}px`
   }
 
   const remaining = MAX_CHARS - text.length
   const nearLimit = remaining <= 200
+  const charCountId = 'msg-char-count'
 
   return (
-    <div className="border-t border-gray-200 px-3 py-2">
+    <div className="border-t border-gray-200 px-3 py-2 shrink-0">
       <div className="flex items-end gap-2">
         <textarea
           ref={textareaRef}
@@ -51,20 +50,26 @@ export function MessageInput({ onSend, disabled }: Props) {
           disabled={disabled}
           placeholder="Type a message… (Enter to send, Shift+Enter for newline)"
           rows={1}
-          className="flex-1 resize-none rounded-xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50 max-h-32 overflow-y-auto"
-          aria-label="Message input"
+          maxLength={MAX_CHARS}
+          aria-label="Message"
+          aria-describedby={nearLimit ? charCountId : undefined}
+          className="flex-1 resize-none rounded-xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 max-h-32 overflow-y-auto"
         />
         <button
           onClick={submit}
           disabled={!text.trim() || disabled}
-          className="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           aria-label="Send message"
+          className="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
         >
           Send
         </button>
       </div>
       {nearLimit && (
-        <p className={`text-xs mt-1 text-right ${remaining <= 50 ? 'text-red-500' : 'text-gray-400'}`}>
+        <p
+          id={charCountId}
+          className={`text-xs mt-1 text-right ${remaining <= 50 ? 'text-red-500' : 'text-gray-400'}`}
+          aria-live="polite"
+        >
           {remaining} characters remaining
         </p>
       )}

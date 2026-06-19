@@ -13,14 +13,15 @@ export function FeedbackButtons({ messageId, feedback, pending, onFeedback }: Pr
   const disabled = submitted || pending
 
   return (
-    <div className="flex items-center gap-1 mt-1" aria-label="Message feedback">
+    <div className="flex items-center gap-1 mt-1" role="group" aria-label="Rate this response">
       <button
         onClick={() => !disabled && onFeedback(messageId, 'thumbsUp')}
         disabled={disabled}
-        aria-label="Thumbs up"
+        aria-label={feedback === 'thumbsUp' ? 'You rated this helpful' : 'Mark as helpful'}
+        aria-pressed={feedback === 'thumbsUp'}
         title={submitted ? 'Feedback recorded' : 'Helpful'}
         className={[
-          'p-1 rounded transition-colors text-sm',
+          'p-1 rounded text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400',
           disabled ? 'cursor-default' : 'hover:bg-gray-200 cursor-pointer',
           feedback === 'thumbsUp' ? 'text-green-600' : 'text-gray-400',
         ].join(' ')}
@@ -30,10 +31,11 @@ export function FeedbackButtons({ messageId, feedback, pending, onFeedback }: Pr
       <button
         onClick={() => !disabled && onFeedback(messageId, 'thumbsDown')}
         disabled={disabled}
-        aria-label="Thumbs down"
+        aria-label={feedback === 'thumbsDown' ? 'You rated this unhelpful' : 'Mark as unhelpful'}
+        aria-pressed={feedback === 'thumbsDown'}
         title={submitted ? 'Feedback recorded' : 'Not helpful'}
         className={[
-          'p-1 rounded transition-colors text-sm',
+          'p-1 rounded text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400',
           disabled ? 'cursor-default' : 'hover:bg-gray-200 cursor-pointer',
           feedback === 'thumbsDown' ? 'text-red-500' : 'text-gray-400',
         ].join(' ')}
