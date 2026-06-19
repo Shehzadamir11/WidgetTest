@@ -1,0 +1,56 @@
+# Node / npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+dist/
+.cache/
+.parcel-cache/
+
+# Vite
+.vite/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# .NET / C#
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.nupkg
+TestResults/
+
+# Azure Functions local config (contains secrets)
+local.settings.json
+
+# Rider / IntelliJ
+.idea/
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+
+# Bicep / ARM compiled output
+*.json.arm
+*.compiled.bicep
+
+# Terraform (if ever used)
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfplan
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
