@@ -1,0 +1,16 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+
+## Azure Functions local config — never commit, contains connection strings
+local.settings.json
+
+## Build artefacts
+publish/
+
+## Rider / VS
+.vs/
+.idea/
+*.DotSettings.user

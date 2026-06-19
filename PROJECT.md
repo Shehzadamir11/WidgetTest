@@ -40,7 +40,7 @@
 | Session 0 | Bootstrap — repo skeleton, PDS.md, PROJECT.md, initial commit | ✅ |
 | Session 1a | Widget scaffold | ✅ |
 | Session 1b | Widget iFrame integration — Phase 1 complete ✓ | ✅ |
-| Session 2a | Backend scaffold | [ ] |
+| Session 2a | Backend scaffold | ✅ |
 | Session 2b | Backend CosmosDB | [ ] |
 | Session 3a | Infra Bicep | [ ] |
 | Session 3b | Infra CI/CD | [ ] |
